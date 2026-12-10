@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | FARAIQ CARHOUSE</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = { 
+      theme: { 
+        extend: { 
+          fontFamily: { sans: ['Inter', 'sans-serif'] }, 
+          colors: { 
+            brand: '#1A2B4C', 
+            accent: '#F4B700',
+            accentHover: '#E0A800'
+          } 
+        } 
+      } 
+    }
+  </script>
+  <style>
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-form { animation: fadeSlide 0.4s ease-out forwards; }
+  </style>
+</head>
+<body class="font-sans antialiased h-screen flex bg-gray-50 overflow-hidden">
+
+  <!-- ANIMASI TIRAI -->
+  <div id="pageTransition" class="fixed inset-0 z-[999] pointer-events-none flex">
+    <div id="curtain1" class="w-1/2 h-full bg-accent transition-transform duration-500 ease-in-out"></div>
+    <div id="curtain2" class="w-1/2 h-full bg-brand transition-transform duration-500 ease-in-out"></div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-5 left-1/2 transform -translate-x-1/2 -translate-y-20 z-[1000] transition-all duration-300 ease-out">
+    <div class="bg-brand text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 border-l-4 border-red-500">
+      <svg id="toastIcon" class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      <div>
+        <p class="font-bold text-sm" id="toastTitle">Gagal</p>
+        <p class="text-xs text-gray-300" id="toastMsg">Email atau Password salah!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- KIRI: Branding -->
+  <div class="hidden lg:flex w-1/2 bg-accent relative items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#1A2B4C 2px, transparent 2px); background-size: 30px 30px;"></div>
+    <div class="relative z-10 text-center px-10">
+      <h1 class="text-5xl font-black text-brand tracking-tighter mb-4">FARAIQ<span class="text-white">CARS</span></h1>
+      <p class="text-brand/80 text-lg max-w-md mx-auto font-medium">Platform jual beli mobil bekas terpercaya. Temukan mobil impianmu dengan proses yang aman dan transparan.</p>
+    </div>
+  </div>
+
+  <!-- KANAN: Form -->
+  <div class="w-full lg:w-1/2 flex items-center justify-center p-6 bg-brand relative overflow-y-auto">
+    <button onclick="animasiKembali()" class="absolute top-6 right-6 text-gray-400 hover:text-white transition z-50">
+      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+    </button>
+
+    <div class="w-full max-w-md py-10">
+      <div class="text-center mb-8">
+        <div class="w-16 h-16 bg-accent text-brand rounded-2xl flex items-center justify-center text-3xl font-black mx-auto mb-4 shadow-lg shadow-accent/20">F</div>
+        <h2 class="text-3xl font-extrabold text-white mb-2">Selamat Datang</h2>
+        <p class="text-gray-400 font-medium">Masuk ke akun Anda</p>
+      </div>
+
+      <!-- FORM MASUK -->
+      <form id="loginForm" class="space-y-5 bg-white p-8 rounded-2xl shadow-2xl">
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">Email Address</label>
+          <input type="email" id="email" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-accent font-medium text-brand" placeholder="owner@faraiq.com">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">Password</label>
+          <input type="password" id="password" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-accent font-medium text-brand" placeholder="123">
+        </div>
+        <button type="submit" class="w-full py-3.5 bg-accent text-brand font-black rounded-lg hover:bg-accentHover transition shadow-lg text-lg mt-2">MASUK</button>
+      </form>
+
+      <!-- Akun Demo -->
+      <div class="mt-6 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4">
+        <p class="text-xs font-bold text-center text-gray-300 mb-3 uppercase">Akun Demo</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="fillLogin('owner@faraiq.com')" class="bg-white/10 hover:bg-white/20 border border-white/10 p-2.5 rounded-lg text-sm font-bold text-white transition">👑 Owner</button>
+          <button type="button" onclick="fillLogin('sales1@faraiq.com')" class="bg-white/10 hover:bg-white/20 border border-white/10 p-2.5 rounded-lg text-sm font-bold text-white transition">💼 Sales 1</button>
+          <button type="button" onclick="fillLogin('sales2@faraiq.com')" class="bg-white/10 hover:bg-white/20 border border-white/10 p-2.5 rounded-lg text-sm font-bold text-white transition">📦 Sales 2</button>
+          <button type="button" onclick="fillLogin('customer@faraiq.com')" class="bg-white/10 hover:bg-white/20 border border-white/10 p-2.5 rounded-lg text-sm font-bold text-white transition">🛒 Customer</button>
+        </div>
+      </div>
+
+      <div class="mt-6 text-center">
+        <button onclick="animasiKembali()" class="text-sm font-bold text-gray-400 hover:text-accent transition">&larr; Kembali ke Beranda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT LOGIN -->
+  <script src="js/data.js"></script>
+  <script>
+    // 1. ANIMASI TIRAI
+    window.addEventListener('DOMContentLoaded', () => {
+      const c1 = document.getElementById('curtain1');
+      const c2 = document.getElementById('curtain2');
+      setTimeout(() => { c1.classList.add('-translate-x-full'); c2.classList.add('translate-x-full'); }, 100);
+    });
+
+    // 2. FUNGSI KEMBALI
+    function animasiKembali() {
+      const c1 = document.getElementById('curtain1');
+      const c2 = document.getElementById('curtain2');
+      c1.classList.remove('-translate-x-full');
+      c2.classList.remove('translate-x-full');
+      setTimeout(() => { window.location.href = 'index.html'; }, 600);
+    }
+
+    // 3. TOAST
+    function showToast(title, message, type = 'error') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastTitle').innerText = title;
+      document.getElementById('toastMsg').innerText = message;
+      toast.classList.remove('-translate-y-20');
+      toast.classList.add('translate-y-0');
+      setTimeout(() => { toast.classList.remove('translate-y-0'); toast.classList.add('-translate-y-20'); }, 3000);
+    }
+
+    // 4. AUTO-FILL DEMO
+    function fillLogin(email) { 
+      document.getElementById('email').value = email; 
+      document.getElementById('password').value = "123"; 
+    }
+
+    // 5. LOGIKA LOGIN UTAMA
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const email = document.getElementById('email').value.trim();
+      const pass = document.getElementById('password').value.trim();
+
+      // Cek apakah data user ada di LocalStorage
+      let users = JSON.parse(localStorage.getItem('faraiq_users'));
+      
+      // JIKA GA ADA, KITA BIKIN OTOMATIS (Fallback)
+      if (!users) {
+        users = [
+          { id: 1, name: "Bapak Owner", email: "owner@faraiq.com", pass: "123", role: "owner" },
+          { id: 2, name: "Sales 1", email: "sales1@faraiq.com", pass: "123", role: "sales" },
+          { id: 3, name: "Sales 2", email: "sales2@faraiq.com", pass: "123", role: "sales" },
+          { id: 4, name: "Andi", email: "customer@faraiq.com", pass: "123", role: "customer" }
+        ];
+        localStorage.setItem('faraiq_users', JSON.stringify(users));
+      }
+
+      // Cari user yang cocok
+      const user = users.find(u => u.email === email && u.pass === pass);
+
+      if (user) {
+        // Simpan sesi & pindah halaman
+        localStorage.setItem('faraiq_session', JSON.stringify(user));
+        showToast('Berhasil', 'Login Berhasil! Mengalihkan...', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+      } else {
+        showToast('Gagal Masuk', 'Email atau Password salah!', 'error');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detail Mobil | Faraiq Carhouse</title>
+  
+  <!-- LIBRARY POP UP KEREN (SWEETALERT2) -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- GANTI FONT JADI INTER BIAR SAMA KAYAK DASHBOARD -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = { 
+      theme: { 
+        extend: { 
+          fontFamily: { sans: ['Inter', 'sans-serif'] }, 
+          colors: { 
+            brand: '#1A2B4C', 
+            accent: '#F4B700',
+            accentHover: '#E0A800',
+            surface: '#F3F4F6' // Warna background abu-abu terang
+          } 
+        } 
+      } 
+    }
+  </script>
+  
+  <style>
+    /* Biar tombol SweetAlert2 warnanya sesuai brand kita */
+    .swal2-confirm { background-color: #1A2B4C !important; }
+    .swal2-cancel { background-color: #EF4444 !important; }
+  </style>
+</head>
+<body class="bg-surface text-slate-800 antialiased font-sans">
+
+  <!-- HEADER DISERAGAMKAN DENGAN WARNA BRAND -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2 font-extrabold text-xl text-brand">
+        <div class="w-9 h-9 bg-accent text-brand rounded-xl flex items-center justify-center">F</div>Faraiq Carhouse
+      </a>
+      <a href="index.html" class="text-sm font-bold text-gray-500 hover:text-brand transition flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Kembali ke Katalog
+      </a>
+    </div>
+  </header>
+
+  <main id="detailContainer" class="max-w-7xl mx-auto px-6 py-10">
+    <div class="text-center py-20 font-bold text-gray-400">Memuat data...</div>
+  </main>
+
+  <!-- FLOATING CHAT BUTTON & MODAL -->
+  <button id="chatWidgetBtn" onclick="toggleChatWidget()" class="fixed bottom-6 right-6 z-[90] bg-brand text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center hover:bg-gray-800 transition-transform hover:scale-105">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+  </button>
+
+  <div id="chatWidget" class="fixed bottom-24 right-6 z-[100] w-80 md:w-96 bg-white rounded-3xl shadow-2xl border border-gray-100 hidden flex-col overflow-hidden transform origin-bottom-right transition-all duration-300">
+    <div class="bg-brand text-white p-4 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-accent text-brand rounded-full flex items-center justify-center font-bold text-sm">AI</div>
+        <div><p class="font-bold text-sm">Asisten Otomatis</p><p class="text-[10px] text-gray-300">Online</p></div>
+      </div>
+      <button onclick="toggleChatWidget()" class="text-gray-400 hover:text-white">&times;</button>
+    </div>
+    <div id="chatWidgetBox" class="p-4 h-72 overflow-y-auto bg-gray-50 flex flex-col gap-3">
+      <div class="p-3 bg-white border border-gray-200 text-gray-800 self-start rounded-2xl rounded-bl-sm shadow-sm text-sm max-w-[85%]">Halo! Saya Asisten Otomatis Faraiq Carhouse. Ada yang bisa saya bantu soal mobil ini?</div>
+    </div>
+    <div class="p-2 bg-white border-t border-gray-100 flex flex-wrap gap-1" id="quickReplies">
+      <button onclick="sendQuickReply('Masih tersedia?')" class="px-2 py-1 bg-gray-100 text-gray-600 text-[10px] font-bold rounded hover:bg-gray-200">Masih tersedia?</button>
+      <button onclick="sendQuickReply('Harga?')" class="px-2 py-1 bg-gray-100 text-gray-600 text-[10px] font-bold rounded hover:bg-gray-200">Harga?</button>
+      <button onclick="sendQuickReply('Simulasi kredit?')" class="px-2 py-1 bg-gray-100 text-gray-600 text-[10px] font-bold rounded hover:bg-gray-200">Simulasi kredit?</button>
+      <button onclick="sendQuickReply('Lokasi showroom?')" class="px-2 py-1 bg-gray-100 text-gray-600 text-[10px] font-bold rounded hover:bg-gray-200">Lokasi?</button>
+    </div>
+    <div class="p-3 bg-white border-t border-gray-100 flex gap-2">
+      <input type="text" id="chatWidgetInput" placeholder="Ketik pesan..." class="flex-1 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-accent" onkeypress="if(event.key === 'Enter') sendWidgetMessage()">
+      <button onclick="sendWidgetMessage()" class="bg-accent text-brand px-4 py-2 rounded-lg font-bold text-sm hover:bg-yellow-500">Kirim</button>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script>
+    const sessionStr = localStorage.getItem('faraiq_session') || localStorage.getItem('user');
+    const currentUser = sessionStr ? JSON.parse(sessionStr) : null;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const carId = parseInt(urlParams.get('id'));
+    let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+    const car = allCars.find(c => c.id === carId);
+    const container = document.getElementById('detailContainer');
+
+    if (car) {
+      document.title = `${car.brand} ${car.model} ${car.year} | Faraiq Carhouse`;
+      
+      // FIX: Gambar fallback kalau link error
+      const defaultImg = "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&auto=format&fit=crop";
+      const imgUrl = car.img ? car.img : defaultImg;
+
+      container.innerHTML = `
+        <div class="grid lg:grid-cols-3 gap-10">
+          
+          <div class="lg:col-span-2 space-y-8">
+            <div class="bg-white p-2 rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+              <img src="${imgUrl}" onerror="this.src='${defaultImg}'" class="w-full h-[450px] object-cover rounded-2xl">
+            </div>
+            
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+              <h2 class="text-xl font-extrabold mb-6 text-brand border-b border-gray-100 pb-4">Spesifikasi Kendaraan</h2>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div><p class="text-xs text-gray-400 font-bold mb-1 uppercase tracking-wide">Tahun</p><p class="font-extrabold text-lg">${car.year}</p></div>
+                <div><p class="text-xs text-gray-400 font-bold mb-1 uppercase tracking-wide">Kilometer</p><p class="font-extrabold text-lg">${car.km.toLocaleString('id-ID')} km</p></div>
+                <div><p class="text-xs text-gray-400 font-bold mb-1 uppercase tracking-wide">Transmisi</p><p class="font-extrabold text-lg">${car.trans}</p></div>
+                <div><p class="text-xs text-gray-400 font-bold mb-1 uppercase tracking-wide">Bahan Bakar</p><p class="font-extrabold text-lg">${car.fuel}</p></div>
+              </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+              <h2 class="text-xl font-extrabold mb-4 text-brand border-b border-gray-100 pb-4">Deskripsi</h2>
+              <p class="text-gray-600 leading-relaxed">Dijual ${car.brand} ${car.model} tahun ${car.year}. Kondisi sangat terawat, surat lengkap, mesin halus, siap pakai. Sudah melalui inspeksi 175 titik.</p>
+            </div>
+            
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+              <h2 class="text-xl font-extrabold mb-6 text-brand border-b border-gray-100 pb-4">Ulasan Customer</h2>
+              <div id="reviewList" class="space-y-4 mb-6"></div>
+              <div class="bg-gray-50 p-5 rounded-2xl border border-gray-100">
+                <div class="flex gap-1 mb-3 text-2xl cursor-pointer" id="starRating">
+                  <span onclick="setRating(1)" class="text-gray-300 hover:text-accent transition-colors">★</span>
+                  <span onclick="setRating(2)" class="text-gray-300 hover:text-accent transition-colors">★</span>
+                  <span onclick="setRating(3)" class="text-gray-300 hover:text-accent transition-colors">★</span>
+                  <span onclick="setRating(4)" class="text-gray-300 hover:text-accent transition-colors">★</span>
+                  <span onclick="setRating(5)" class="text-gray-300 hover:text-accent transition-colors">★</span>
+                </div>
+                <textarea id="reviewText" rows="2" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm mb-3 outline-none focus:border-accent" placeholder="Tulis ulasan..."></textarea>
+                <button onclick="kirimReview(${car.id})" class="px-6 py-2.5 bg-brand text-white text-sm font-bold rounded-xl hover:bg-gray-800 transition">Kirim Ulasan</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div class="bg-white p-8 rounded-3xl shadow-lg shadow-gray-200/50 border border-gray-100 sticky top-28">
+              <h1 class="text-2xl font-extrabold text-brand mb-2">${car.brand} ${car.model}</h1>
+              <p class="text-4xl font-black text-brand mb-8">${formatRupiah(car.price)}</p>
+              
+              <div class="mb-8 border-b border-gray-100 pb-2">
+                <ul class="flex flex-wrap -mb-px text-sm font-bold text-center">
+                  <li class="mr-2"><button class="inline-block p-3 border-b-2 border-brand text-brand rounded-t-lg active" id="kredit-tab">Kredit</button></li>
+                  <li class="mr-2"><button class="inline-block p-3 border-b-2 border-transparent text-gray-400 hover:text-gray-600 transition" id="inspeksi-tab">Inspeksi</button></li>
+                  <li class="mr-2"><button class="inline-block p-3 border-b-2 border-transparent text-gray-400 hover:text-gray-600 transition" id="dokumen-tab">Pajak & Surat</button></li>
+                </ul>
+              </div>
+              
+              <div id="detailTabContent" class="mb-8">
+                <div class="p-5 bg-brand/5 rounded-2xl border border-brand/10" id="kredit">
+                  <label class="text-xs font-bold text-gray-500 mb-2 block">Uang Muka (DP)</label>
+                  <input type="range" id="dpSlider" min="10" max="50" step="5" value="20" oninput="updateDetailKredit(${car.price})" class="w-full accent-brand mb-4">
+                  <label class="text-xs font-bold text-gray-500 mb-2 block">Tenor</label>
+                  <select id="tenorSelect" onchange="updateDetailKredit(${car.price})" class="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm font-bold mb-5 outline-none">
+                    <option value="12">12 Bulan</option><option value="24">24 Bulan</option><option value="36">36 Bulan</option><option value="48" selected>48 Bulan</option>
+                  </select>
+                  <div class="bg-white p-4 rounded-xl text-center border border-gray-100 shadow-sm">
+                    <p class="text-xs text-gray-500 font-bold mb-1">Estimasi Cicilan</p>
+                    <p id="monthlyTxt" class="text-2xl font-black text-brand">Rp 0</p>
+                  </div>
+                </div>
+                
+                <div class="hidden p-5 bg-gray-50 rounded-2xl border border-gray-100" id="inspeksi">
+                  <ul class="space-y-3 text-sm">
+                    <li class="flex justify-between items-center border-b border-gray-200 pb-2"><span class="font-medium">Mesin</span> <span class="text-brand font-bold text-xs bg-brand/10 px-2 py-1 rounded">✓ Lulus</span></li>
+                    <li class="flex justify-between items-center border-b border-gray-200 pb-2"><span class="font-medium">Kaki-kaki</span> <span class="text-brand font-bold text-xs bg-brand/10 px-2 py-1 rounded">✓ Lulus</span></li>
+                    <li class="flex justify-between items-center border-b border-gray-200 pb-2"><span class="font-medium">Interior</span> <span class="text-brand font-bold text-xs bg-brand/10 px-2 py-1 rounded">✓ Lulus</span></li>
+                    <li class="flex justify-between items-center pb-2"><span class="font-medium">Eksterior</span> <span class="text-brand font-bold text-xs bg-brand/10 px-2 py-1 rounded">✓ Lulus</span></li>
+                  </ul>
+                </div>
+
+                <div class="hidden p-5 bg-gray-50 rounded-2xl border border-gray-100" id="dokumen">
+                  <div class="mb-4 border-b border-gray-200 pb-3">
+                    <p class="text-xs font-bold text-gray-500 mb-1">Status Pajak (STNK)</p>
+                    <p class="font-bold text-brand text-sm">Hidup (Berlaku s/d 2026)</p>
+                  </div>
+                  <div class="mb-4 border-b border-gray-200 pb-3">
+                    <p class="text-xs font-bold text-gray-500 mb-1">Status BPKB</p>
+                    <p class="font-bold text-brand text-sm">Tersedia</p>
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold text-gray-500 mb-1">Checklist Serah Terima</p>
+                    <ul class="text-sm space-y-1">
+                      <li class="flex items-center gap-2"><span class="text-brand">✓</span> Kunci Cadangan</li>
+                      <li class="flex items-center gap-2"><span class="text-brand">✓</span> STNK Asli & Fotokopi</li>
+                      <li class="flex items-center gap-2"><span class="text-gray-400">○</span> BPKB (Diproses oleh leasing)</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TOMBOL AKSI LENGKAP -->
+              <div class="space-y-3">
+                <button onclick="jadwalkanTestDrive(${car.id}, '${car.model}')" class="w-full py-3.5 bg-white border-2 border-brand text-brand rounded-xl font-bold hover:bg-gray-50 transition">Jadwalkan Test Drive</button>
+                <button onclick="bukaChat(${car.id}, '${car.model}')" class="w-full py-3.5 bg-white border-2 border-brand text-brand rounded-xl font-bold hover:bg-gray-50 transition">Chat Sales</button>
+                
+                <button onclick="hitungSimpanan(${car.price})" class="w-full py-3.5 bg-green-50 text-green-700 border border-green-200 rounded-xl font-bold hover:bg-green-100 transition flex justify-center items-center gap-2">
+                  💰 Kalkulator Simpanan DP
+                </button>
+                <button onclick="copyLinkMobil(${car.id})" class="w-full py-3.5 bg-gray-50 text-gray-700 border border-gray-200 rounded-xl font-bold hover:bg-gray-100 transition flex justify-center items-center gap-2">
+                  🔗 Bagikan Link Mobil
+                </button>
+                <button onclick="mintaNotifikasi(${car.id}, '${car.model}')" class="w-full py-3.5 bg-yellow-50 text-yellow-700 border border-yellow-200 rounded-xl font-bold hover:bg-yellow-100 transition flex justify-center items-center gap-2">
+                  🔔 Kabari Saya Jika Stok Masuk
+                </button>
+                <button onclick="bukaTawarHarga(${car.id}, ${car.price})" class="w-full py-3.5 bg-purple-50 text-purple-700 border border-purple-200 rounded-xl font-bold hover:bg-purple-100 transition mt-2">
+                  🤝 Ajukan Tawar Harga
+                </button>
+                <button onclick="pesanMobil(${car.id}, '${car.model}')" class="w-full py-3.5 bg-accent text-brand rounded-xl font-bold hover:bg-yellow-500 transition shadow-lg mt-2">Booking Mobil Ini</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Chat Sales Manual -->
+        <div id="chatModal" class="fixed bottom-6 right-6 z-50 w-80 bg-white border border-gray-100 rounded-3xl shadow-2xl hidden flex-col overflow-hidden">
+          <div class="bg-brand text-white p-5 flex justify-between items-center">
+            <p class="font-bold text-sm">Chat Sales</p>
+            <button onclick="document.getElementById('chatModal').classList.replace('flex','hidden')" class="text-gray-400 hover:text-white transition">&times;</button>
+          </div>
+          <div id="chatBox" class="p-5 h-64 overflow-y-auto bg-gray-50 flex flex-col gap-3"></div>
+          <div class="p-4 border-t border-gray-100 bg-white flex gap-2">
+            <input type="text" id="chatInput" placeholder="Ketik pesan..." class="flex-1 px-4 py-2 border border-gray-200 rounded-xl text-sm outline-none focus:border-accent">
+            <button onclick="kirimChat()" class="bg-accent text-brand px-5 py-2 rounded-xl font-bold text-sm hover:bg-yellow-500 transition">Kirim</button>
+          </div>
+        </div>
+      `;
+      
+      updateDetailKredit(car.price);
+      renderReviews(car.id);
+
+      // TAB SWITCHING
+      const kreditTab = document.getElementById('kredit-tab');
+      const inspeksiTab = document.getElementById('inspeksi-tab');
+      const dokumenTab = document.getElementById('dokumen-tab');
+      
+      const kontenKredit = document.getElementById('kredit');
+      const kontenInspeksi = document.getElementById('inspeksi');
+      const kontenDokumen = document.getElementById('dokumen');
+
+      function resetTabs() {
+        [kreditTab, inspeksiTab, dokumenTab].forEach(tab => {
+          if(tab) tab.className = "inline-block p-3 border-b-2 border-transparent text-gray-400 hover:text-gray-600 transition";
+        });
+        [kontenKredit, kontenInspeksi, kontenDokumen].forEach(konten => {
+          if(konten) konten.classList.add('hidden');
+        });
+      }
+
+      if(kreditTab) { kreditTab.onclick = () => { resetTabs(); kreditTab.className = "inline-block p-3 border-b-2 border-brand text-brand rounded-t-lg active"; kontenKredit.classList.remove('hidden'); }; }
+      if(inspeksiTab) { inspeksiTab.onclick = () => { resetTabs(); inspeksiTab.className = "inline-block p-3 border-b-2 border-brand text-brand rounded-t-lg active"; kontenInspeksi.classList.remove('hidden'); }; }
+      if(dokumenTab) { dokumenTab.onclick = () => { resetTabs(); dokumenTab.className = "inline-block p-3 border-b-2 border-brand text-brand rounded-t-lg active"; kontenDokumen.classList.remove('hidden'); }; }
+
+    } else {
+      container.innerHTML = `<div class="text-center text-red-500 font-bold text-xl py-20">Mobil tidak ditemukan.</div>`;
+    }
+
+    // ==========================================
+    // FUNGSI-FUNGSI (SEMUA PAKAI SWEETALERT2)
+    // ==========================================
+    function updateDetailKredit(hargaMobil) {
+      const dpPercent = parseInt(document.getElementById('dpSlider').value);
+      const tenor = parseInt(document.getElementById('tenorSelect').value);
+      const rate = 7;
+      const dpNominal = (hargaMobil * dpPercent) / 100;
+      const principal = hargaMobil - dpNominal;
+      const monthlyRate = rate / 100 / 12;
+      const monthly = (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -tenor));
+      document.getElementById('monthlyTxt').innerText = formatRupiah(Math.round(monthly));
+    }
+
+    let currentRating = 5;
+    function setRating(val) {
+      currentRating = val;
+      document.querySelectorAll('#starRating span').forEach((s, i) => {
+        s.className = i < val ? 'text-accent' : 'text-gray-300 hover:text-accent transition-colors';
+      });
+    }
+    
+    function kirimReview(carId) {
+      const text = document.getElementById('reviewText').value;
+      if(!text.trim()) return Swal.fire('Oops', 'Tulis ulasan dulu!', 'warning');
+      let reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+      reviews.push({ carId: carId, rating: currentRating, text: text, user: "Customer" });
+      localStorage.setItem('reviews', JSON.stringify(reviews));
+      document.getElementById('reviewText').value = '';
+      Swal.fire('Terkirim!', 'Ulasan Anda berhasil dikirim.', 'success');
+      renderReviews(carId);
+    }
+    
+    function renderReviews(carId) {
+      const list = document.getElementById('reviewList');
+      let reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+      let filtered = reviews.filter(r => r.carId === carId);
+      if(filtered.length === 0) {
+        list.innerHTML = `<p class="text-sm text-gray-400 italic">Belum ada ulasan.</p>`;
+        return;
+      }
+      list.innerHTML = filtered.map(r => `
+        <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100">
+          <div class="flex justify-between items-center mb-2">
+            <p class="font-bold text-sm text-brand">${r.user}</p>
+            <div class="text-accent text-sm">${'★'.repeat(r.rating)}</div>
+          </div>
+          <p class="text-sm text-gray-600">${r.text}</p>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // FITUR TAMBAHAN: SIMPANAN, SHARE, NOTIFIKASI
+    // ==========================================
+    function hitungSimpanan(hargaMobil) {
+      Swal.fire({
+        title: 'Simulasi Simpanan DP',
+        html: `
+          <p class="text-sm text-gray-500 mb-4">Mau nabung buat DP ${formatRupiah(hargaMobil)}?</p>
+          <input id="swal-dp" type="number" class="swal2-input" placeholder="Target DP (%)" value="20">
+          <input id="swal-nabung" type="number" class="swal2-input" placeholder="Nabung / bulan (Rp)" value="5000000">
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Hitung',
+        preConfirm: () => {
+          return {
+            dp: document.getElementById('swal-dp').value,
+            nabung: document.getElementById('swal-nabung').value
+          }
+        }
+      }).then((result) => {
+        if (result.isConfirmed && result.value.dp && result.value.nabung) {
+          let nominalDp = (hargaMobil * parseInt(result.value.dp)) / 100;
+          let bulan = Math.ceil(nominalDp / parseInt(result.value.nabung));
+          Swal.fire({
+            title: 'Hasil Simulasi',
+            html: `
+              <div class="text-left text-sm space-y-2 mt-2">
+                <p>Target DP (${result.value.dp}%): <b>${formatRupiah(nominalDp)}</b></p>
+                <p>Nabung per bulan: <b>${formatRupiah(parseInt(result.value.nabung))}</b></p>
+                <p class="text-lg text-brand font-bold mt-4">Kamu butuh menabung selama ${bulan} bulan.</p>
+              </div>
+            `,
+            icon: 'info'
+          });
+        }
+      });
+    }
+
+    function copyLinkMobil(id) {
+      const url = window.location.origin + window.location.pathname + '?id=' + id;
+      navigator.clipboard.writeText(url).then(() => {
+        Swal.fire('Berhasil!', 'Link mobil berhasil dicopy!', 'success');
+      }).catch(err => {
+        Swal.fire('Gagal', 'Gagal copy link, silakan copy manual.', 'error');
+      });
+    }
+
+    function mintaNotifikasi(id, model) {
+      if(!currentUser || currentUser.role !== 'customer') { 
+        Swal.fire('Akses Ditolak', 'Silakan login sebagai Customer dulu!', 'warning').then(() => window.location.href = 'login.html'); return; 
+      }
+      let notifList = JSON.parse(localStorage.getItem('stockNotifications')) || [];
+      if(notifList.find(n => n.carId === id && n.customer === currentUser.name)) {
+        Swal.fire('Info', 'Kamu sudah terdaftar untuk notifikasi mobil ini.', 'info'); return;
+      }
+      notifList.push({ id: Date.now(), carId: id, model: model, customer: currentUser.name, email: currentUser.email, date: new Date().toLocaleString() });
+      localStorage.setItem('stockNotifications', JSON.stringify(notifList));
+      Swal.fire('Berhasil!', `Kami akan mengirimkan email/WhatsApp ke ${currentUser.email} jika stok ${model} sudah tersedia kembali.`, 'success');
+    }
+
+    // ==========================================
+    // FUNGSI POP-UP KEREN (BOOKING & TAWAR HARGA)
+    // ==========================================
+    function pesanMobil(id, model) {
+      if(!currentUser || currentUser.role !== 'customer') { 
+        Swal.fire('Akses Ditolak', 'Silakan login sebagai Customer dulu!', 'warning').then(() => window.location.href = 'login.html'); return; 
+      }
+      let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+      if(bookings.find(b => b.carId === id && b.customer === currentUser.name && b.status !== "Terverifikasi")) { 
+        Swal.fire('Sudah Dipesan', 'Kamu sudah membooking mobil ini!', 'info'); return; 
+      }
+
+      Swal.fire({
+        title: 'Konfirmasi Booking',
+        text: `Apakah Anda yakin ingin membooking ${model}?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Booking!',
+        cancelButtonText: 'Batal'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          bookings.push({ id: Date.now(), carId: id, model: model, customer: currentUser.name, date: new Date().toLocaleDateString(), status: "Menunggu Pembayaran" });
+          localStorage.setItem('bookings', JSON.stringify(bookings));
+          Swal.fire('Berhasil!', 'Silakan cek Dashboard untuk upload bukti transfer.', 'success').then(() => { window.location.href = 'dashboard.html'; });
+        }
+      });
+    }
+
+    function jadwalkanTestDrive(id, model) {
+      if(!currentUser || currentUser.role !== 'customer') { 
+        Swal.fire('Akses Ditolak', 'Silakan login sebagai Customer dulu!', 'warning').then(() => window.location.href = 'login.html'); return; 
+      }
+      Swal.fire({
+        title: 'Jadwal Test Drive',
+        html: `<p class="text-sm text-gray-500 mb-4">Atur jadwal test drive untuk ${model}</p><input id="swal-tanggal" class="swal2-input" placeholder="Tanggal (Cth: 25 Des 2024)"><input id="swal-jam" class="swal2-input" placeholder="Jam (Cth: 10:00 WIB)">`,
+        focusConfirm: false, showCancelButton: true, confirmButtonText: 'Ajukan Jadwal',
+        preConfirm: () => { return { tanggal: document.getElementById('swal-tanggal').value, jam: document.getElementById('swal-jam').value } }
+      }).then((result) => {
+        if (result.isConfirmed && result.value.tanggal && result.value.jam) {
+          let testDrives = JSON.parse(localStorage.getItem('testDrives')) || [];
+          testDrives.push({ id: Date.now(), carId: id, model: model, customer: currentUser.name, tanggal: result.value.tanggal, jam: result.value.jam, status: "Menunggu Konfirmasi" });
+          localStorage.setItem('testDrives', JSON.stringify(testDrives));
+          Swal.fire('Terkirim!', `Jadwal test drive diajukan untuk ${result.value.tanggal} jam ${result.value.jam}.`, 'success');
+        }
+      });
+    }
+
+    function bukaTawarHarga(carId, hargaAsli) {
+      if(!currentUser || currentUser.role !== 'customer') { 
+        Swal.fire('Akses Ditolak', 'Silakan login sebagai Customer dulu!', 'warning').then(() => window.location.href = 'login.html'); return; 
+      }
+      Swal.fire({
+        title: 'Ajukan Tawar Harga', 
+        text: `Harga asli: ${formatRupiah(hargaAsli)}`, 
+        input: 'number', 
+        inputValue: hargaAsli - 5000000,
+        showCancelButton: true, 
+        confirmButtonText: 'Kirim Tawaran',
+        inputValidator: (value) => { if (!value) return 'Masukkan nominal tawaran!' }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          let bids = JSON.parse(localStorage.getItem('faraiq_bids')) || [];
+          bids.push({ id: Date.now(), carId: carId, customer: currentUser.name, nominal: parseInt(result.value), status: "Pending", date: new Date().toLocaleString() });
+          localStorage.setItem('faraiq_bids', JSON.stringify(bids));
+          Swal.fire('Terkirim!', 'Tawaran Anda sudah masuk ke Owner.', 'success');
+        }
+      });
+    }
+
+    let currentChatCarId = null;
+    function bukaChat(carId, model) {
+      if(!currentUser || currentUser.role !== 'customer') { 
+        Swal.fire('Akses Ditolak', 'Silakan login sebagai Customer dulu!', 'warning').then(() => window.location.href = 'login.html'); return; 
+      }
+      currentChatCarId = carId;
+      document.getElementById('chatModal').classList.replace('hidden', 'flex');
+      renderChat();
+    }
+    
+    function renderChat() {
+      const chatBox = document.getElementById('chatBox');
+      let chats = JSON.parse(localStorage.getItem('chats')) || [];
+      let filtered = chats.filter(c => c.carId === currentChatCarId);
+      if(filtered.length === 0) { chatBox.innerHTML = `<p class="text-xs text-center text-gray-400 mt-10">Belum ada pesan. Tanya sales yuk!</p>`; return; }
+      chatBox.innerHTML = filtered.map(c => `<div class="p-3 rounded-2xl text-sm max-w-[85%] ${c.sender === 'customer' ? 'bg-accent text-brand self-end rounded-br-sm' : 'bg-white border border-gray-200 text-gray-800 self-start rounded-bl-sm shadow-sm'}">${c.text}</div>`).join('');
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    
+    function kirimChat() {
+      const input = document.getElementById('chatInput');
+      if(!input.value.trim()) return;
+      let chats = JSON.parse(localStorage.getItem('chats')) || [];
+      chats.push({ carId: currentChatCarId, sender: 'customer', text: input.value, date: new Date().toLocaleTimeString() });
+      localStorage.setItem('chats', JSON.stringify(chats));
+      input.value = ''; renderChat();
+    }
+
+    function toggleChatWidget() {
+      const widget = document.getElementById('chatWidget');
+      if (widget.classList.contains('hidden')) { widget.classList.remove('hidden'); widget.classList.add('flex'); } 
+      else { widget.classList.add('hidden'); widget.classList.remove('flex'); }
+    }
+    
+    function sendQuickReply(text) {
+      document.getElementById('chatWidgetInput').value = text;
+      sendWidgetMessage();
+    }
+    
+    function sendWidgetMessage() {
+      const input = document.getElementById('chatWidgetInput');
+      const text = input.value.trim(); if (!text) return;
+      const chatBox = document.getElementById('chatWidgetBox');
+      chatBox.innerHTML += `<div class="p-3 bg-accent text-brand self-end rounded-2xl rounded-br-sm text-sm max-w-[85%] shadow-sm">${text}</div>`;
+      input.value = ''; chatBox.scrollTop = chatBox.scrollHeight;
+      setTimeout(() => {
+        let botReply = `Mohon maaf, saya tidak bisa menjawab pertanyaan tersebut. Silakan hubungi Sales kami.`;
+        if (text.toLowerCase().includes('harga')) botReply = `Harga untuk ${car.brand} ${car.model} adalah **${formatRupiah(car.price)}**.`;
+        chatBox.innerHTML += `<div class="p-3 bg-white border border-gray-200 text-gray-800 self-start rounded-2xl rounded-bl-sm shadow-sm text-sm max-w-[85%]">${botReply}</div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }, 800);
+    }
+  </script>
+</body>
+</html>

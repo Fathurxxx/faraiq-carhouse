@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | FARAIQ CARHOUSE</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- SWEETALERT -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    tailwind.config = { 
+      theme: { 
+        extend: { 
+          fontFamily: { sans: ['Inter', 'sans-serif'] }, 
+          colors: { brand: '#1A2B4C', accent: '#F4B700', accentHover: '#E0A800' } 
+        } 
+      } 
+    }
+  </script>
+  <style>
+    .fade-in { animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-gray-100 text-slate-800 antialiased font-sans flex h-screen overflow-hidden">
+
+   <!-- SIDEBAR -->
+  <aside class="w-64 bg-brand text-white flex flex-col hidden md:flex shadow-xl z-20">
+    <div class="h-20 flex items-center px-6 border-b border-white/10">
+      <a href="index.html" class="flex items-center gap-2 font-extrabold text-xl text-white">
+        <div class="w-8 h-8 bg-accent text-brand rounded-lg flex items-center justify-center text-sm shadow-md">F</div>FARAIQ
+      </a>
+    </div>
+       
+    <!-- INI DIV YANG TADI HILANG/NGGAK KETUTUP -->
+    <div class="p-6 flex-1 overflow-y-auto">
+      <!-- MENU OWNER -->
+      <div id="menu-owner" class="hidden">
+        <p class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4">Menu Owner</p>
+        <nav class="space-y-2">
+          <button onclick="switchOwnerTab('dashboard')" id="tab-owner-dashboard" class="w-full text-left block px-4 py-3 text-sm font-bold text-brand bg-accent rounded-xl transition shadow-md">Dashboard Utama</button>
+          <button onclick="switchOwnerTab('mobil')" id="tab-owner-mobil" class="w-full text-left block px-4 py-3 text-sm font-bold text-gray-300 hover:bg-white/10 rounded-xl transition">Kelola Mobil</button>
+          <button onclick="switchOwnerTab('laporan-kinerja')" id="tab-owner-laporan-kinerja" class="w-full text-left block px-4 py-3 text-sm font-bold text-gray-300 hover:bg-white/10 rounded-xl transition">Laporan Kinerja</button>
+          <a href="laporan.html" class="w-full text-left block px-4 py-3 text-sm font-bold text-gray-300 hover:bg-white/10 rounded-xl transition">Laporan Kinerja</a>
+          
+          <button onclick="switchOwnerTab('laporan')" id="tab-owner-laporan" class="w-full text-left block px-4 py-3 text-sm font-bold text-gray-300 hover:bg-white/10 rounded-xl transition">Laporan & Persetujuan</button>
+          <button onclick="switchOwnerTab('sales')" id="tab-owner-sales" class="w-full text-left block px-4 py-3 text-sm font-bold text-gray-300 hover:bg-white/10 rounded-xl transition">Kelola Sales</button>
+          <button onclick="switchOwnerTab('log')" id="tab-owner-log" class="w-full text-left block px-4 py-3 text-sm font-bold text-gray-300 hover:bg-white/10 rounded-xl transition">Log Aktivitas</button>
+        </nav>
+      </div>
+
+      <!-- MENU SALES -->
+      <div id="menu-sales" class="hidden">
+        <p class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4">Menu Sales</p>
+        <nav class="space-y-2">
+          <button onclick="switchSalesTab('leads')" id="tab-sales-leads" class="w-full text-left block px-4 py-3 text-sm font-bold text-brand bg-accent rounded-xl transition shadow-md">Prospek (Leads)</button>
+          <button onclick="switchSalesTab('mobil')" id="tab-sales-mobil" class="w-full text-left block px-4 py-3 text-sm font-bold text-gray-300 hover:bg-white/10 rounded-xl transition">Kelola Mobil</button>
+          <button onclick="switchSalesTab('booking')" id="tab-sales-booking" class="w-full text-left block px-4 py-3 text-sm font-bold text-gray-300 hover:bg-white/10 rounded-xl transition">Verifikasi Booking</button>
+          <button onclick="switchSalesTab('testdrive')" id="tab-sales-testdrive" class="w-full text-left block px-4 py-3 text-sm font-bold text-gray-300 hover:bg-white/10 rounded-xl transition">Jadwal Test Drive</button>
+          <button onclick="switchSalesTab('chat')" id="tab-sales-chat" class="w-full text-left block px-4 py-3 text-sm font-bold text-gray-300 hover:bg-white/10 rounded-xl transition">Chat Customer</button>
+          <button onclick="switchSalesTab('diskon')" id="tab-sales-diskon" class="w-full text-left block px-4 py-3 text-sm font-bold text-gray-300 hover:bg-white/10 rounded-xl transition">Ajukan Diskon</button>
+        </nav>
+      </div>
+
+      <!-- MENU CUSTOMER -->
+      <div id="menu-customer" class="hidden">
+        <p class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4">Menu Customer</p>
+        <nav class="space-y-2">
+          <button onclick="switchCustomerTab('pesanan')" id="tab-customer-pesanan" class="w-full text-left px-4 py-3 text-sm font-bold text-accent bg-blue-50 rounded-xl flex items-center gap-3 transition"><span>📦</span> Pesanan Saya</button>
+          <button onclick="switchCustomerTab('favorit')" id="tab-customer-favorit" class="w-full text-left px-4 py-3 text-sm font-bold text-gray-500 rounded-xl hover:bg-gray-50 hover:text-brand transition flex items-center gap-3"><span>❤️</span> Mobil Favorit</button>
+        </nav>
+      </div>
+    </div> <!-- PENUTUP DIV YANG TADI HILANG -->
+
+    <div class="p-6 border-t border-white/10">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 bg-accent text-brand rounded-full flex items-center justify-center font-extrabold text-lg shadow-lg" id="userInitial">U</div>
+        <div>
+          <p id="userNameSide" class="text-sm font-bold text-white truncate w-32"></p>
+          <p id="roleBadge" class="text-[10px] font-bold text-accent uppercase tracking-wide">Role</p>
+        </div>
+      </div>
+      <button onclick="logout()" class="w-full py-2.5 bg-accent text-brand font-black text-sm rounded-xl hover:bg-yellow-500 transition shadow-md">Keluar Sistem</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 overflow-y-auto">
+    <header class="bg-white border-b border-gray-200 px-6 md:px-10 py-5 flex justify-between items-center sticky top-0 z-10">
+      <h2 id="welcomeText" class="text-2xl font-extrabold text-brand"></h2>
+      <a href="index.html" class="text-sm font-bold text-gray-500 hover:text-accent transition">Ke Katalog Web &rarr;</a>
+    </header>
+
+    <div class="p-6 md:p-10 max-w-7xl mx-auto">
+
+      <!-- ========================================== -->
+      <!-- VIEW OWNER -->
+      <!-- ========================================== -->
+      <div id="view-owner" class="hidden">
+        
+        <!-- DASHBOARD -->
+        <div id="tab-content-dashboard" class="block animate-fade-in space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-4 border-accent"><p class="text-gray-500 font-bold text-xs mb-1 uppercase">Total Omzet</p><p id="statOmzet" class="text-3xl font-black text-brand">Rp 0</p></div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-4 border-green-500"><p class="text-gray-500 font-bold text-xs mb-1 uppercase">Margin Kotor</p><p id="statMargin" class="text-3xl font-black text-green-600">Rp 0</p></div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-4 border-blue-500"><p class="text-gray-500 font-bold text-xs mb-1 uppercase">Unit Terjual</p><p id="statTerjual" class="text-3xl font-black text-brand">0 Unit</p></div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-4 border-purple-500"><p class="text-gray-500 font-bold text-xs mb-1 uppercase">Top Marketing</p><p id="statTopMarketing" class="text-xl font-black text-brand">-</p></div>
+          </div>
+          
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="font-extrabold text-lg text-brand mb-6">Tren Pendapatan 6 Bulan Terakhir</h3>
+            <div class="h-72 w-full"></div>
+            <div class="flex items-center justify-center h-full text-gray-400 font-bold">
+  Data Grafik Sedang Diperbarui...
+</div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mt-6">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-extrabold text-lg text-brand">Ringkasan Stok Mobil</h3>
+              <div class="flex gap-2">
+                <button onclick="bukaModalTambahMobil()" class="bg-accent text-brand px-4 py-2 rounded-lg font-bold hover:bg-yellow-500 transition shadow-md">+ Tambah Mobil</button>
+                <button onclick="switchOwnerTab('mobil')" class="bg-gray-100 text-brand px-4 py-2 rounded-lg font-bold hover:bg-gray-200 transition">Lihat Semua</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="dashboardMobilGrid"></div>
+          </div>
+        </div>
+
+        <!-- LAPORAN KINERJA (FITUR DOSEN) -->
+        <div id="tab-content-laporan-kinerja" class="hidden animate-fade-in space-y-6">
+  <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+    <h3 class="font-extrabold text-lg text-brand mb-4">Top 3 Penjualan (3 Bulan Terakhir)</h3>
+    <div class="space-y-3" id="topSales3Month"></div>
+  </div>
+  <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+    <h3 class="font-extrabold text-lg text-brand mb-4">Merek Mobil Terlaris (1 Tahun Terakhir)</h3>
+    <div class="h-56 w-full"><canvas id="brandChart"></canvas></div>
+  </div>
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <table class="w-full text-left">
+      <thead class="bg-gray-50 text-xs font-bold text-gray-500 uppercase">
+        <tr><th class="p-4">Peringkat</th><th class="p-4">Nama Marketing</th><th class="p-4">Penjualan (Unit)</th><th class="p-4">Presensi (%)</th><th class="p-4">Rating Review</th><th class="p-4">Skor Akhir</th><th class="p-4">Reward</th></tr>
+      </thead>
+      <tbody id="leaderboardBody"></tbody>
+    </table>
+  </div>
+</div>
+
+        <div id="tab-content-mobil" class="hidden animate-fade-in space-y-6">
+          <div class="flex justify-between items-center">
+            <h3 class="font-extrabold text-lg text-brand">Daftar Mobil Katalog</h3>
+            <button onclick="bukaModalTambahMobil()" class="bg-accent text-brand px-4 py-2 rounded-lg font-bold hover:bg-yellow-500 transition shadow-md">+ Tambah Mobil</button>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="bg-gray-50 text-xs font-bold text-gray-500 uppercase"><tr><th class="p-4">Foto</th><th class="p-4">Mobil</th><th class="p-4">Harga Jual</th><th class="p-4">Status</th><th class="p-4 text-center">Aksi</th></tr></thead>
+              <tbody id="ownerMobilTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-content-laporan" class="hidden animate-fade-in space-y-6">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="font-extrabold text-lg text-brand mb-4">Persetujuan Booking & Tawar Harga</h3>
+            <div id="ownerBookingList" class="space-y-3"></div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="font-extrabold text-lg text-brand mb-4">Persetujuan Diskon (Dari Sales)</h3>
+            <div id="ownerDiskonList" class="space-y-3"></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b flex justify-between items-center">
+              <h3 class="font-extrabold text-lg text-brand">Laporan Stok & Margin</h3>
+              <button onclick="window.print()" class="text-sm font-bold text-brand bg-accent px-4 py-2 rounded-lg hover:bg-yellow-500">Cetak Laporan</button>
+            </div>
+            <table class="w-full text-left">
+              <thead class="bg-gray-50 text-xs font-bold text-gray-500 uppercase"><tr><th class="p-4">Mobil</th><th class="p-4">Harga Beli</th><th class="p-4">Harga Jual</th><th class="p-4">Margin</th><th class="p-4">Status</th></tr></thead>
+              <tbody id="marginTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-content-sales" class="hidden animate-fade-in">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="font-extrabold text-lg text-brand mb-4">Daftar Akun Sales</h3>
+            <table class="w-full text-left">
+              <thead class="bg-gray-50 text-xs font-bold text-gray-500 uppercase"><tr><th class="p-4">Nama</th><th class="p-4">Email</th><th class="p-4">Status</th><th class="p-4">Aksi</th></tr></thead>
+              <tbody id="ownerSalesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-content-log" class="hidden animate-fade-in">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="font-extrabold text-lg text-brand mb-4">Log Aktivitas Sistem</h3>
+            <div id="activityLogList" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- VIEW SALES -->
+      <!-- ========================================== -->
+      <div id="view-sales" class="hidden">
+        <div id="tab-content-leads" class="block animate-fade-in">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="font-extrabold text-lg text-brand mb-4">Daftar Prospek (Leads)</h3>
+            <div id="leadsList" class="space-y-3"></div>
+          </div>
+        </div>
+        
+        <div id="tab-content-mobil" class="hidden animate-fade-in space-y-6">
+          <div class="flex justify-between items-center">
+            <h3 class="font-extrabold text-lg text-brand">Daftar Mobil Katalog (Akses Sales)</h3>
+            <button onclick="bukaModalTambahMobil()" class="bg-accent text-brand px-4 py-2 rounded-lg font-bold hover:bg-yellow-500 transition shadow-md">+ Tambah Mobil</button>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="bg-gray-50 text-xs font-bold text-gray-500 uppercase"><tr><th class="p-4">Foto</th><th class="p-4">Mobil</th><th class="p-4">Harga Jual</th><th class="p-4">Status</th><th class="p-4 text-center">Aksi</th></tr></thead>
+              <tbody id="salesMobilTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-content-booking" class="hidden animate-fade-in">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="font-extrabold text-lg text-brand mb-4">Daftar Booking Masuk</h3>
+            <div id="bookingList" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <div id="tab-content-testdrive" class="hidden animate-fade-in">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="font-extrabold text-lg text-brand mb-4">Jadwal Test Drive Masuk</h3>
+            <div id="testDriveList" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <div id="tab-content-chat" class="hidden animate-fade-in">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="font-extrabold text-lg text-brand mb-4">Pesan Masuk dari Customer</h3>
+            <div id="salesChatList" class="space-y-3 h-[500px] overflow-y-auto bg-gray-50 p-4 rounded-xl"></div>
+            <div class="mt-4 flex gap-2">
+              <input type="text" id="replyChatInput" class="flex-1 border border-gray-300 rounded-lg p-2 text-sm outline-none" placeholder="Ketik balasan...">
+              <button onclick="kirimBalasanSales()" class="bg-accent text-brand font-bold px-4 py-2 rounded-lg text-sm hover:bg-yellow-500">Kirim</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-content-diskon" class="hidden animate-fade-in">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="font-extrabold text-lg text-brand mb-4">Ajukan Diskon ke Owner</h3>
+            <form onsubmit="event.preventDefault(); ajukanDiskon(this);" class="space-y-4 max-w-md">
+              <div>
+                <label class="text-xs font-bold text-gray-500 mb-1 block">Pilih Mobil</label>
+                <select id="diskonCarId" class="w-full border border-gray-300 rounded-lg p-3 text-sm outline-none focus:border-accent" required><option value="">-- Pilih Mobil --</option></select>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-gray-500 mb-1 block">Nominal Diskon (Rp)</label>
+                <input type="number" id="diskonNominal" class="w-full border border-gray-300 rounded-lg p-3 text-sm outline-none focus:border-accent" placeholder="Cth: 5000000" required>
+              </div>
+              <button type="submit" class="w-full bg-accent text-brand font-bold py-3 rounded-lg hover:bg-yellow-500 transition shadow-md">Kirim Pengajuan</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- VIEW CUSTOMER -->
+      <!-- ========================================== -->
+      <div id="view-customer" class="hidden">
+        <div id="customer-pesanan" class="block animate-fade-in space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between">
+              <div><p class="text-gray-500 font-bold text-xs uppercase mb-1">Total Pesanan</p><p class="text-3xl font-black text-brand" id="totalPesanan">0</p></div>
+              <div class="w-12 h-12 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center text-2xl">📦</div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between">
+              <div><p class="text-gray-500 font-bold text-xs uppercase mb-1">Mobil Favorit</p><p class="text-3xl font-black text-brand" id="totalFavorit">0</p></div>
+              <div class="w-12 h-12 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-2xl">❤️</div>
+            </div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="font-extrabold text-lg text-brand mb-4">Riwayat Pesanan</h3>
+            <div id="pesananList" class="space-y-4"></div>
+          </div>
+        </div>
+        <div id="customer-favorit" class="hidden animate-fade-in">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="font-extrabold text-lg text-brand mb-4">Mobil Favorit Saya</h3>
+            <div id="favoriteGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- MODAL TAMBAH / EDIT MOBIL -->
+  <div id="modalTambahMobil" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[999] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="bg-brand p-6 flex justify-between items-center">
+        <h3 class="text-xl font-bold text-white" id="modalTitle">Tambah Mobil Baru</h3>
+        <button onclick="tutupModalMobil()" class="text-gray-300 hover:text-white text-2xl">&times;</button>
+      </div>
+      <form id="formMobil" onsubmit="simpanMobil(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="editMobilId"> <!-- Hidden ID buat nandain mode edit -->
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-bold text-gray-600 mb-1 block">Merek Mobil</label>
+            <input type="text" id="addMerek" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none focus:border-accent" placeholder="Cth: Toyota" required>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-600 mb-1 block">Model Mobil</label>
+            <input type="text" id="addModel" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none focus:border-accent" placeholder="Cth: Avanza" required>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-bold text-gray-600 mb-1 block">Tahun</label>
+            <input type="number" id="addTahun" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none focus:border-accent" placeholder="2021" required>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-600 mb-1 block">Kilometer</label>
+            <input type="number" id="addKm" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none focus:border-accent" placeholder="15000" required>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-bold text-gray-600 mb-1 block">Transmisi</label>
+            <select id="addTrans" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none focus:border-accent">
+              <option value="Manual">Manual</option>
+              <option value="Automatic">Automatic</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-600 mb-1 block">Bahan Bakar</label>
+            <select id="addFuel" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none focus:border-accent">
+              <option value="Bensin">Bensin</option>
+              <option value="Diesel">Diesel</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-bold text-gray-600 mb-1 block">Harga Cash (Rp)</label>
+            <input type="number" id="addHarga" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none focus:border-accent" placeholder="150000000" required>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-600 mb-1 block">Harga Beli/Modal (Rp)</label>
+            <input type="number" id="addHargaBeli" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none focus:border-accent" placeholder="130000000" required>
+          </div>
+        </div>
+        
+        <div>
+          <label class="text-xs font-bold text-gray-600 mb-1 block">Upload Foto Mobil</label>
+          <input type="file" id="addFoto" accept="image/*" class="w-full border border-gray-300 rounded-lg p-2 text-sm outline-none focus:border-accent bg-gray-50" onchange="previewFoto(event)">
+          <p class="text-[10px] text-gray-500 mt-1" id="infoFoto">*Kosongkan jika tidak ingin mengubah foto (saat edit).</p>
+          <div id="previewContainer" class="mt-3 hidden">
+            <img id="imgPreview" class="w-full h-40 object-cover rounded-lg border border-gray-200">
+          </div>
+        </div>
+
+        <div class="pt-4 flex gap-3">
+          <button type="button" onclick="tutupModalMobil()" class="flex-1 py-3 bg-gray-100 text-gray-600 font-bold rounded-lg hover:bg-gray-200 transition">Batal</button>
+          <button type="submit" id="btnSimpanMobil" class="flex-1 py-3 bg-accent text-brand font-bold rounded-lg hover:bg-yellow-500 transition shadow-md">Simpan Mobil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script>
+    // ==========================================
+    // AUTH & SETUP ROLE
+    // ==========================================
+    const userStr = localStorage.getItem('faraiq_session') || localStorage.getItem('user');
+    if (!userStr) { window.location.href = 'login.html'; } 
+    const user = JSON.parse(userStr);
+
+    document.getElementById('userNameSide').innerText = user.name;
+    document.getElementById('userInitial').innerText = user.name.charAt(0);
+    document.getElementById('welcomeText').innerText = `Halo, ${user.name}!`;
+    document.getElementById('roleBadge').innerText = user.role;
+
+    function logout() { 
+      localStorage.removeItem('user'); localStorage.removeItem('faraiq_session'); 
+      window.location.href = 'login.html'; 
+    }
+
+    document.getElementById('view-owner').classList.add('hidden');
+    document.getElementById('view-sales').classList.add('hidden');
+    document.getElementById('view-customer').classList.add('hidden');
+    document.getElementById('menu-owner').classList.add('hidden');
+    document.getElementById('menu-sales').classList.add('hidden');
+    document.getElementById('menu-customer').classList.add('hidden');
+
+    if (user.role === 'owner') {
+      document.getElementById('menu-owner').classList.remove('hidden');
+      document.getElementById('view-owner').classList.remove('hidden');
+      hitungStatistik(); renderChart();
+      renderDashboardMobil();
+    } else if (user.role === 'sales') {
+      document.getElementById('menu-sales').classList.remove('hidden');
+      document.getElementById('view-sales').classList.remove('hidden');
+      switchSalesTab('leads');
+    } else {
+      document.getElementById('menu-customer').classList.remove('hidden');
+      document.getElementById('view-customer').classList.remove('hidden');
+      loadCustomerData();
+    }
+
+    // ==========================================
+    // NAVIGASI TAB
+    // ==========================================
+    function switchOwnerTab(tab) {
+      // Tambahkan 'laporan-kinerja' ke dalam array
+      ['dashboard', 'mobil', 'laporan-kinerja', 'laporan', 'sales', 'log'].forEach(t => {
+        document.getElementById(`tab-content-${t}`).classList.add('hidden');
+        document.getElementById(`tab-owner-${t}`).className = "w-full text-left block px-4 py-3 text-sm font-bold text-gray-300 hover:bg-white/10 rounded-xl transition";
+      });
+      document.getElementById(`tab-content-${tab}`).classList.remove('hidden');
+      document.getElementById(`tab-owner-${tab}`).className = "w-full text-left block px-4 py-3 text-sm font-bold text-brand bg-accent rounded-xl transition shadow-md";
+
+      if (tab === 'dashboard') { hitungStatistik(); renderChart(); renderDashboardMobil(); }
+      if (tab === 'mobil') renderMobilTable('ownerMobilTableBody');
+      if (tab === 'laporan-kinerja') renderLaporanKinerja(); // Panggil fungsi laporan
+      if (tab === 'laporan') { renderMarginTable(); renderDiskonTable(); renderBookingOwner(); }
+      if (tab === 'sales') renderSalesTable();
+      if (tab === 'log') renderActivityLog();
+    }
+
+    function switchSalesTab(tab) {
+      ['leads', 'mobil', 'booking', 'testdrive', 'chat', 'diskon'].forEach(t => {
+        document.getElementById(`tab-content-${t}`).classList.add('hidden');
+        document.getElementById(`tab-sales-${t}`).className = "w-full text-left block px-4 py-3 text-sm font-bold text-gray-300 hover:bg-white/10 rounded-xl transition";
+      });
+      document.getElementById(`tab-content-${tab}`).classList.remove('hidden');
+      document.getElementById(`tab-sales-${tab}`).className = "w-full text-left block px-4 py-3 text-sm font-bold text-brand bg-accent rounded-xl transition shadow-md";
+
+      if (tab === 'leads') renderLeads(user.name);
+      if (tab === 'mobil') renderMobilTable('salesMobilTableBody');
+      if (tab === 'booking') renderSalesBooking();
+      if (tab === 'testdrive') renderSalesTestDrive();
+      if (tab === 'chat') renderSalesChat();
+      if (tab === 'diskon') populateDiskonSelect();
+    }
+
+    // ==========================================
+    // LAPORAN KINERJA (FITUR DOSEN)
+    // ==========================================
+    let brandChartInstance = null;
+    function renderLaporanKinerja() {
+      const topSalesDiv = document.getElementById('topSales3Month');
+      let dummyTopSales = [
+        { name: "Toyota Avanza", qty: 12, img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=100" },
+        { name: "Honda Brio", qty: 8, img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=100" },
+        { name: "Mitsubishi Pajero", qty: 5, img: "https://images.unsplash.com/photo-1590362891991-f776e747a588?w=100" }
+      ];
+      topSalesDiv.innerHTML = dummyTopSales.map((c, i) => `
+        <div class="flex items-center gap-4 p-3 border border-gray-100 rounded-xl bg-gray-50">
+          <div class="w-8 h-8 rounded-full bg-brand text-white font-bold flex items-center justify-center shrink-0">#${i+1}</div>
+          <img src="${c.img}" class="w-16 h-12 object-cover rounded-md">
+          <div class="flex-1">
+            <p class="font-bold text-brand text-sm">${c.name}</p>
+            <p class="text-xs text-gray-500">Terjual ${c.qty} unit</p>
+          </div>
+        </div>
+      `).join('');
+
+      const ctxBrand = document.getElementById('brandChart');
+      if(ctxBrand) {
+        if(brandChartInstance) brandChartInstance.destroy();
+        brandChartInstance = new Chart(ctxBrand, {
+          type: 'doughnut',
+          data: {
+            labels: ['Toyota', 'Honda', 'Mitsubishi', 'Suzuki', 'Daihatsu'],
+            datasets: [{ data: [45, 30, 15, 7, 3], backgroundColor: ['#1A2B4C', '#F4B700', '#3B82F6', '#10B981', '#8B5CF6'], borderWidth: 0 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+        });
+      }
+
+      const tbody = document.getElementById('leaderboardBody');
+      let leaderboardData = [
+        { name: "Sales 1", sales: 25, presence: 98, review: 4.9, score: 95, reward: "Bonus Rp 5.000.000" },
+        { name: "Sales 2", sales: 18, presence: 90, review: 4.5, score: 82, reward: "Bonus Rp 2.000.000" },
+        { name: "Budi (Magang)", sales: 5, presence: 85, review: 4.0, score: 65, reward: "Sertifikat" }
+      ];
+      tbody.innerHTML = leaderboardData.map((d, i) => {
+        let rankBadge = i === 0 ? '<span class="text-yellow-500 text-lg">🏆</span>' : `#${i+1}`;
+        let rewardBg = i === 0 ? 'bg-yellow-100 text-yellow-700' : (i === 1 ? 'bg-gray-200 text-gray-700' : 'bg-gray-50 text-gray-500');
+        return `
+          <tr class="border-b text-sm hover:bg-gray-50">
+            <td class="p-4 font-bold text-center">${rankBadge}</td>
+            <td class="p-4 font-bold">${d.name}</td>
+            <td class="p-4">${d.sales} Unit</td>
+            <td class="p-4">${d.presence}%</td>
+            <td class="p-4"><span class="text-yellow-400">★</span> ${d.review}</td>
+            <td class="p-4 font-bold text-brand">${d.score}/100</td>
+            <td class="p-4"><span class="px-3 py-1 rounded-lg text-xs font-bold ${rewardBg}">${d.reward}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // FUNGSI KELOLA MOBIL (OWNER & SALES) - ASLI LU
+    // ==========================================
+    function renderDashboardMobil() {
+      const grid = document.getElementById('dashboardMobilGrid'); if(!grid) return;
+      let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+      let displayCars = allCars.slice(-3).reverse(); 
+      const defaultImg = "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=500";
+      
+      grid.innerHTML = displayCars.map(c => `
+        <div class="border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition bg-gray-50">
+          <img src="${c.img || defaultImg}" onerror="this.src='${defaultImg}'" class="w-full h-32 object-cover">
+          <div class="p-4">
+            <p class="text-xs text-gray-500 font-bold mb-1">${c.year}</p>
+            <h4 class="font-extrabold text-brand text-sm mb-2">${c.brand} ${c.model}</h4>
+            <div class="flex justify-between items-center">
+              <p class="text-brand font-black text-sm">${formatRupiah(c.price)}</p>
+              <span class="px-2 py-1 rounded text-[10px] font-bold ${c.statusUnit === 'Ready' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${c.statusUnit}</span>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderMobilTable(targetId) {
+      const tbody = document.getElementById(targetId); if(!tbody) return;
+      let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+      const defaultImg = "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=500";
+      
+      tbody.innerHTML = allCars.map(c => `
+        <tr class="border-b text-sm hover:bg-gray-50">
+          <td class="p-4"><img src="${c.img || defaultImg}" onerror="this.src='${defaultImg}'" class="w-20 h-14 object-cover rounded-md border border-gray-200"></td>
+          <td class="p-4"><b>${c.brand} ${c.model}</b><br><span class="text-xs text-gray-500">${c.year} · ${c.km.toLocaleString('id-ID')} km</span></td>
+          <td class="p-4 font-bold text-brand">${formatRupiah(c.price)}</td>
+          <td class="p-4"><span class="px-2 py-1 rounded text-xs font-bold ${c.statusUnit === 'Ready' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${c.statusUnit}</span></td>
+          <td class="p-4 text-center">
+            <button onclick="bukaModalEditMobil(${c.id})" class="text-blue-500 hover:underline text-xs font-bold mr-3">Edit</button>
+            <button onclick="hapusMobil(${c.id})" class="text-red-500 hover:underline text-xs font-bold">Hapus</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function hapusMobil(id) {
+      Swal.fire({
+        title: 'Hapus Mobil?', text: "Mobil akan dihapus permanen dari katalog!", icon: 'warning',
+        showCancelButton: true, confirmButtonText: 'Ya, Hapus!', cancelButtonText: 'Batal'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+          allCars = allCars.filter(c => c.id !== id);
+          localStorage.setItem('kacongCars', JSON.stringify(allCars));
+          catatLog(`Menghapus mobil ID ${id}`, user.name);
+          Swal.fire('Terhapus!', 'Mobil berhasil dihapus dari katalog.', 'success');
+          if(user.role === 'owner') { renderMobilTable('ownerMobilTableBody'); renderDashboardMobil(); }
+          else renderMobilTable('salesMobilTableBody');
+        }
+      });
+    }
+
+    function bukaModalTambahMobil() {
+      document.getElementById('formMobil').reset();
+      document.getElementById('editMobilId').value = "";
+      document.getElementById('modalTitle').innerText = "Tambah Mobil Baru";
+      document.getElementById('btnSimpanMobil').innerText = "Simpan Mobil";
+      document.getElementById('infoFoto').innerText = "";
+      
+      document.getElementById('previewContainer').classList.add('hidden');
+      document.getElementById('modalTambahMobil').classList.remove('hidden');
+      document.getElementById('modalTambahMobil').classList.add('flex');
+    }
+
+    function bukaModalEditMobil(id) {
+      let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+      let car = allCars.find(c => c.id === id);
+      if(!car) return;
+
+      document.getElementById('formMobil').reset();
+      document.getElementById('editMobilId').value = car.id;
+      document.getElementById('modalTitle').innerText = "Edit Data Mobil";
+      document.getElementById('btnSimpanMobil').innerText = "Update Mobil";
+      document.getElementById('infoFoto').innerText = "*Biarkan kosong jika tidak ingin mengubah foto.";
+      
+      document.getElementById('addMerek').value = car.brand;
+      document.getElementById('addModel').value = car.model;
+      document.getElementById('addTahun').value = car.year;
+      document.getElementById('addKm').value = car.km;
+      document.getElementById('addTrans').value = car.trans;
+      document.getElementById('addFuel').value = car.fuel;
+      document.getElementById('addHarga').value = car.price;
+      document.getElementById('addHargaBeli').value = car.hargaBeli;
+
+      if(car.img) {
+        document.getElementById('imgPreview').src = car.img;
+        document.getElementById('previewContainer').classList.remove('hidden');
+      } else {
+        document.getElementById('previewContainer').classList.add('hidden');
+      }
+
+      document.getElementById('modalTambahMobil').classList.remove('hidden');
+      document.getElementById('modalTambahMobil').classList.add('flex');
+    }
+
+    function tutupModalMobil() {
+      document.getElementById('modalTambahMobil').classList.add('hidden');
+      document.getElementById('modalTambahMobil').classList.remove('flex');
+    }
+
+    function previewFoto(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('imgPreview').src = e.target.result;
+          document.getElementById('previewContainer').classList.remove('hidden');
+        }
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function simpanMobil(event) {
+      event.preventDefault();
+      const id = document.getElementById('editMobilId').value;
+      const brand = document.getElementById('addMerek').value;
+      const model = document.getElementById('addModel').value;
+      const tahun = document.getElementById('addTahun').value;
+      const km = document.getElementById('addKm').value;
+      const trans = document.getElementById('addTrans').value;
+      const fuel = document.getElementById('addFuel').value;
+      const harga = document.getElementById('addHarga').value;
+      const hargaBeli = document.getElementById('addHargaBeli').value;
+      const fileInput = document.getElementById('addFoto');
+
+      const saveData = (base64Image = null) => {
+        let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+        if (id) {
+          let idx = allCars.findIndex(c => c.id === parseInt(id));
+          if (idx !== -1) {
+            allCars[idx].brand = brand;
+            allCars[idx].model = model;
+            allCars[idx].year = parseInt(tahun);
+            allCars[idx].km = parseInt(km);
+            allCars[idx].trans = trans;
+            allCars[idx].fuel = fuel;
+            allCars[idx].price = parseInt(harga);
+            allCars[idx].hargaBeli = parseInt(hargaBeli);
+            if(base64Image) allCars[idx].img = base64Image;
+          }
+          catatLog(`Mengedit mobil: ${brand} ${model}`, user.name);
+          Swal.fire('Berhasil!', 'Data mobil berhasil diperbarui!', 'success');
+        } else {
+          if (!base64Image) {
+            Swal.fire('Oops!', 'Silakan upload foto mobil!', 'warning');
+            return;
+          }
+          allCars.push({ 
+            id: Date.now(), brand, model, 
+            year: parseInt(tahun), km: parseInt(km), 
+            trans, fuel, price: parseInt(harga), hargaBeli: parseInt(hargaBeli), 
+            statusUnit: "Ready", img: base64Image 
+          });
+          catatLog(`Menambahkan mobil baru: ${brand} ${model}`, user.name);
+          Swal.fire('Berhasil!', 'Mobil berhasil ditambahkan ke katalog!', 'success');
+        }
+
+        localStorage.setItem('kacongCars', JSON.stringify(allCars));
+        tutupModalMobil();
+        
+        if(user.role === 'owner') { renderMobilTable('ownerMobilTableBody'); renderDashboardMobil(); }
+        else renderMobilTable('salesMobilTableBody');
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) { saveData(e.target.result); };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        if (!id) { 
+          Swal.fire('Oops!', 'Silakan upload foto mobil!', 'warning');
+        } else {
+          saveData(null);
+        }
+      }
+    }
+
+    // ==========================================
+    // LOGIKA OWNER LAINNYA - ASLI LU
+    // ==========================================
+    function hitungStatistik() {
+      let trans = JSON.parse(localStorage.getItem('faraiq_transactions')) || [];
+      let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+      let selesaiBooking = bookings.filter(b => b.status === 'Terverifikasi');
+      let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+      
+      let totalOmzet = 0; let totalMargin = 0;
+      trans.filter(t => t.status === 'selesai').forEach(t => {
+        totalOmzet += t.hargaJual;
+        let car = allCars.find(c => c.model === t.mobil);
+        if(car) totalMargin += (car.price - car.hargaBeli);
+      });
+      selesaiBooking.forEach(b => {
+        let car = allCars.find(c => c.model === b.model);
+        if(car) { totalOmzet += car.price; totalMargin += (car.price - car.hargaBeli); }
+      });
+      let totalUnit = trans.filter(t => t.status === 'selesai').length + selesaiBooking.length;
+      document.getElementById('statOmzet').innerText = formatRupiah(totalOmzet);
+      document.getElementById('statMargin').innerText = formatRupiah(totalMargin);
+      document.getElementById('statTerjual').innerText = `${totalUnit} Unit`;
+      
+      let salesPerf = {};
+      trans.forEach(t => { if(t.status === 'selesai') salesPerf[t.sales] = (salesPerf[t.sales] || 0) + 1; });
+      selesaiBooking.forEach(b => { salesPerf['Sales Showroom'] = (salesPerf['Sales Showroom'] || 0) + 1; });
+      let topSales = Object.keys(salesPerf).reduce((a, b) => salesPerf[a] > salesPerf[b] ? a : b, "-");
+      document.getElementById('statTopMarketing').innerText = topSales;
+    }
+
+    let chartInstance = null;
+    function renderChart() {
+  const ctx = document.getElementById('revenueChart');
+  if(!ctx) return;
+  
+  // Cek apakah chartInstance sudah ada, kalau ada hancurin dulu
+  if (window.chartInstance) {
+    window.chartInstance.destroy();
+  }
+
+  // Gambar grafik baru
+  window.chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'],
+      datasets: [{
+        label: 'Omzet (Juta Rp)',
+        data: [150, 210, 180, 280, 340, 400],
+        borderColor: '#1A2B4C',
+        backgroundColor: 'rgba(26, 43, 76, 0.1)',
+        borderWidth: 3,
+        pointBackgroundColor: '#F4B700',
+        pointBorderColor: '#1A2B4C',
+        pointRadius: 5,
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { display: false } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+    function renderMarginTable() {
+      const tbody = document.getElementById('marginTableBody'); if(!tbody) return;
+      let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+      tbody.innerHTML = allCars.map(c => {
+        const margin = c.price - c.hargaBeli;
+        const statusColor = c.statusUnit === 'Ready' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700';
+        return `<tr class="border-b text-sm"><td class="p-4"><b>${c.brand} ${c.model}</b><br><span class="text-xs text-gray-500">${c.year}</span></td><td class="p-4">${formatRupiah(c.hargaBeli)}</td><td class="p-4 font-bold">${formatRupiah(c.price)}</td><td class="p-4 text-green-600 font-bold">${formatRupiah(margin)}</td><td class="p-4"><span class="px-2 py-1 rounded text-xs font-bold ${statusColor}">${c.statusUnit}</span></td></tr>`;
+      }).join('');
+    }
+
+    function renderDiskonTable() {
+      const list = document.getElementById('ownerDiskonList'); if(!list) return;
+      let requests = JSON.parse(localStorage.getItem('diskonRequests')) || [];
+      let pending = requests.filter(r => r.status === "Pending");
+      if (pending.length === 0) { list.innerHTML = `<p class="text-sm text-gray-500 italic">Belum ada pengajuan diskon.</p>`; return; }
+      list.innerHTML = pending.map(r => `
+        <div class="p-4 border rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center bg-gray-50 gap-3">
+          <div><p class="font-bold text-brand">${r.model}</p><p class="text-sm text-gray-500">Oleh: ${r.salesName}</p><p class="text-sm font-bold text-red-500">Diskon: ${formatRupiah(r.nominal)}</p></div>
+          <div class="flex gap-2"><button onclick="rejectDiskon(${r.id})" class="px-4 py-2 bg-red-100 text-red-600 font-bold text-xs rounded-lg">Tolak</button><button onclick="approveDiskon(${r.id}, ${r.carId}, ${r.nominal})" class="px-4 py-2 bg-green-500 text-white font-bold text-xs rounded-lg">Setujui</button></div>
+        </div>`).join('');
+    }
+
+    function approveDiskon(reqId, carId, nominal) {
+      let requests = JSON.parse(localStorage.getItem('diskonRequests')) || [];
+      let idx = requests.findIndex(r => r.id === reqId);
+      if (idx !== -1) { requests[idx].status = "Approved"; localStorage.setItem('diskonRequests', JSON.stringify(requests)); }
+      let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+      let carIdx = allCars.findIndex(c => c.id === carId);
+      if (carIdx !== -1) { allCars[carIdx].price -= nominal; localStorage.setItem('kacongCars', JSON.stringify(allCars)); }
+      catatLog("Menyetujui diskon", user.name); Swal.fire('Disetujui!', 'Harga mobil berhasil diperbarui.', 'success'); renderDiskonTable(); renderMarginTable();
+    }
+
+    function rejectDiskon(reqId) {
+      let requests = JSON.parse(localStorage.getItem('diskonRequests')) || [];
+      let idx = requests.findIndex(r => r.id === reqId);
+      if (idx !== -1) { requests[idx].status = "Rejected"; localStorage.setItem('diskonRequests', JSON.stringify(requests)); }
+      catatLog("Menolak diskon", user.name); Swal.fire('Ditolak!', 'Pengajuan diskon ditolak.', 'info'); renderDiskonTable();
+    }
+
+    function renderBookingOwner() {
+      const list = document.getElementById('ownerBookingList'); if(!list) return;
+      let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+      let bids = JSON.parse(localStorage.getItem('faraiq_bids')) || [];
+      let pendingBookings = bookings.filter(b => b.status === "Menunggu Verifikasi" || b.status === "Menunggu Pembayaran");
+      let pendingBids = bids.filter(b => b.status === "Pending");
+
+      if(pendingBookings.length === 0 && pendingBids.length === 0) { list.innerHTML = `<p class="text-sm text-gray-500 italic">Belum ada pengajuan.</p>`; return; }
+
+      let html = "";
+      pendingBookings.forEach(b => {
+        html += `<div class="p-4 border border-blue-200 rounded-xl bg-blue-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-2">
+            <div><p class="font-bold text-brand">Booking: ${b.model}</p><p class="text-sm text-gray-600">Customer: ${b.customer}</p><span class="px-2 py-1 bg-yellow-100 text-yellow-700 text-xs font-bold rounded mt-1 inline-block">Status: ${b.status}</span></div>
+            <div class="flex gap-2"><button onclick="ubahStatusBooking(${b.id}, 'Terverifikasi')" class="px-4 py-2 bg-green-500 text-white font-bold text-xs rounded-lg">Verifikasi</button><button onclick="ubahStatusBooking(${b.id}, 'Dibatalkan')" class="px-4 py-2 bg-red-100 text-red-600 font-bold text-xs rounded-lg">Tolak</button></div>
+          </div>`;
+      });
+      pendingBids.forEach(b => {
+        html += `<div class="p-4 border border-purple-200 rounded-xl bg-purple-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mt-2">
+            <div><p class="font-bold text-brand">Tawar Harga ID: ${b.carId}</p><p class="text-sm text-gray-600">Customer: ${b.customer}</p><p class="text-sm font-bold text-purple-700">Tawaran: ${formatRupiah(b.nominal)}</p></div>
+            <div class="flex gap-2"><button onclick="setujuiTawaran(${b.id}, ${b.carId}, ${b.nominal})" class="px-4 py-2 bg-green-500 text-white font-bold text-xs rounded-lg">Setujui</button><button onclick="tolakTawaran(${b.id})" class="px-4 py-2 bg-red-100 text-red-600 font-bold text-xs rounded-lg">Tolak</button></div>
+          </div>`;
+      });
+      list.innerHTML = html;
+    }
+
+    function ubahStatusBooking(id, status) {
+      let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+      let idx = bookings.findIndex(b => b.id === id);
+      if(idx !== -1) {
+        bookings[idx].status = status; localStorage.setItem('bookings', JSON.stringify(bookings));
+        if(status === 'Terverifikasi') {
+           let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+           let carIdx = allCars.findIndex(c => c.model === bookings[idx].model);
+           if(carIdx !== -1) { allCars[carIdx].statusUnit = "Terjual"; localStorage.setItem('kacongCars', JSON.stringify(allCars)); }
+        }
+        catatLog(`Ubah status booking ${bookings[idx].model} jadi ${status}`, user.name); Swal.fire('Berhasil!', `Booking di-${status}!`, 'success');
+        renderBookingOwner(); renderMarginTable();
+      }
+    }
+
+    function setujuiTawaran(bidId, carId, nominal) {
+      let bids = JSON.parse(localStorage.getItem('faraiq_bids')) || [];
+      let idx = bids.findIndex(b => b.id === bidId);
+      if(idx !== -1) {
+        bids[idx].status = "Approved"; localStorage.setItem('faraiq_bids', JSON.stringify(bids));
+        let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+        let carIdx = allCars.findIndex(c => c.id === carId);
+        if(carIdx !== -1) { allCars[carIdx].price = nominal; localStorage.setItem('kacongCars', JSON.stringify(allCars)); }
+        catatLog(`Menyetujui tawaran ${nominal}`, user.name); Swal.fire('Disetujui!', 'Tawaran harga disetujui.', 'success'); renderBookingOwner(); renderMarginTable();
+      }
+    }
+
+    function tolakTawaran(bidId) {
+      let bids = JSON.parse(localStorage.getItem('faraiq_bids')) || [];
+      let idx = bids.findIndex(b => b.id === bidId);
+      if(idx !== -1) { bids[idx].status = "Rejected"; localStorage.setItem('faraiq_bids', JSON.stringify(bids)); catatLog(`Menolak tawaran`, user.name); Swal.fire('Ditolak!', 'Tawaran harga ditolak.', 'info'); renderBookingOwner(); }
+    }
+
+    function renderSalesTable() {
+      const tbody = document.getElementById('ownerSalesBody'); if(!tbody) return;
+      let allSales = JSON.parse(localStorage.getItem('faraiq_users')).filter(u => u.role === 'sales');
+      let statusSales = JSON.parse(localStorage.getItem('salesStatus')) || {};
+      tbody.innerHTML = allSales.map(s => {
+        const isAktif = statusSales[s.email] !== 'Nonaktif';
+        return `<tr class="border-b text-sm"><td class="p-4 font-bold">${s.name}</td><td class="p-4 text-gray-500">${s.email}</td><td class="p-4"><span class="px-2 py-1 rounded text-xs font-bold ${isAktif ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${isAktif ? 'Aktif' : 'Nonaktif'}</span></td><td class="p-4"><button onclick="toggleStatusSales('${s.email}')" class="text-${isAktif ? 'red' : 'green'}-500 font-bold hover:underline text-xs">${isAktif ? 'Nonaktifkan' : 'Aktifkan'}</button></td></tr>`;
+      }).join('');
+    }
+
+    function toggleStatusSales(email) {
+      let statusSales = JSON.parse(localStorage.getItem('salesStatus')) || {};
+      statusSales[email] = (statusSales[email] === 'Nonaktif') ? 'Aktif' : 'Nonaktif';
+      localStorage.setItem('salesStatus', JSON.stringify(statusSales)); catatLog(`Ubah status sales ${email}`, user.name); renderSalesTable();
+    }
+
+    function catatLog(aksi, userRole) {
+      let logs = JSON.parse(localStorage.getItem('activityLogs')) || [];
+      logs.unshift({ waktu: new Date().toLocaleString('id-ID'), aksi: aksi, user: userRole });
+      localStorage.setItem('activityLogs', JSON.stringify(logs.slice(0, 20))); 
+    }
+
+    function renderActivityLog() {
+      const list = document.getElementById('activityLogList'); if(!list) return;
+      let logs = JSON.parse(localStorage.getItem('activityLogs')) || [];
+      if(logs.length === 0) { list.innerHTML = `<p class="text-sm text-gray-500 italic">Belum ada aktivitas.</p>`; return; }
+      list.innerHTML = logs.map(l => `<div class="p-3 border-l-4 border-accent bg-gray-50 rounded-r-xl mb-2"><p class="text-xs text-gray-500 mb-1">${l.waktu} · <span class="font-bold">${l.user}</span></p><p class="text-sm font-medium text-brand">${l.aksi}</p></div>`).join('');
+    }
+
+    // ==========================================
+    // LOGIKA SALES LAINNYA
+    // ==========================================
+    function renderLeads(salesName) {
+      const list = document.getElementById('leadsList'); if(!list) return;
+      let allLeads = typeof leads !== 'undefined' ? leads : []; 
+      let myLeads = allLeads.filter(l => l.sales === salesName);
+      if(myLeads.length === 0) { list.innerHTML = `<p class="text-sm text-gray-500">Belum ada lead.</p>`; return; }
+      list.innerHTML = myLeads.map(l => {
+        let warnaStatus = l.status === "Deal" ? "bg-green-100 text-green-700" : (l.status === "Batal" ? "bg-red-100 text-red-700" : "bg-blue-100 text-blue-700");
+        return `<div class="p-4 border rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center bg-gray-50 mb-3 gap-4"><div><p class="font-bold text-slate-900">${l.namaCustomer} <span class="text-xs font-normal text-gray-500">· ${l.tipeLead}</span></p><p class="text-sm text-gray-600 mb-1">${l.catatan}</p><p class="text-xs text-blue-600 font-bold">${l.noHp} · ${l.date}</p></div><div class="flex flex-col items-end gap-2"><span class="inline-block px-3 py-1 ${warnaStatus} text-xs font-bold rounded-lg">${l.status}</span><select onchange="ubahStatusLead(${l.id}, this.value)" class="text-xs border border-gray-200 rounded-lg p-1 outline-none"><option value="" disabled selected>Ubah Status...</option><option value="Dihubungi">Dihubungi</option><option value="Negosiasi">Negosiasi</option><option value="Deal">Deal</option><option value="Batal">Batal</option></select></div></div>`;
+      }).join('');
+    }
+
+    function ubahStatusLead(leadId, newStatus) {
+      let customLeads = JSON.parse(localStorage.getItem('customLeads')) || (typeof leads !== 'undefined' ? leads : []);
+      let index = customLeads.findIndex(l => l.id === leadId);
+      if (index !== -1) {
+        customLeads[index].status = newStatus; localStorage.setItem('customLeads', JSON.stringify(customLeads));
+        Swal.fire('Berhasil!', `Status prospek diubah: ${newStatus}`, 'success'); renderLeads(user.name);
+      }
+    }
+
+    function renderSalesBooking() {
+      const list = document.getElementById('bookingList'); if(!list) return;
+      let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+      if(bookings.length === 0) { list.innerHTML = `<p class="text-sm text-gray-500 italic">Belum ada booking masuk.</p>`; return; }
+      list.innerHTML = bookings.slice().reverse().map(b => `
+        <div class="p-4 border border-gray-200 rounded-xl bg-gray-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-2">
+          <div><p class="font-bold text-brand">${b.model}</p><p class="text-sm text-gray-600">Customer: <b>${b.customer}</b></p><p class="text-xs text-gray-500">Tanggal: ${b.date}</p><span class="px-2 py-1 bg-yellow-100 text-yellow-700 text-xs font-bold rounded mt-1 inline-block">${b.status}</span></div>
+          ${b.buktiBayar ? `<img src="${b.buktiBayar}" class="w-20 h-12 object-cover rounded border">` : ''}
+        </div>`).join('');
+    }
+
+    function renderSalesTestDrive() {
+      const list = document.getElementById('testDriveList'); if(!list) return;
+      let testDrives = JSON.parse(localStorage.getItem('testDrives')) || [];
+      if(testDrives.length === 0) { list.innerHTML = `<p class="text-sm text-gray-500 italic">Belum ada jadwal test drive.</p>`; return; }
+      list.innerHTML = testDrives.slice().reverse().map(t => `
+        <div class="p-4 border border-blue-200 bg-blue-50 rounded-xl flex justify-between items-center mb-2">
+          <div><p class="font-bold text-brand">${t.model}</p><p class="text-sm text-gray-600">Customer: <b>${t.customer}</b></p><p class="text-sm text-gray-600">Jadwal: ${t.tanggal} - ${t.jam}</p><span class="text-xs font-bold px-2 py-1 bg-yellow-100 text-yellow-700 rounded mt-1 inline-block">${t.status}</span></div>
+          ${t.status !== 'Terkonfirmasi' ? `<button onclick="konfirmasiTestDrive(${t.id})" class="bg-green-500 text-white font-bold px-4 py-2 rounded-lg text-sm hover:bg-green-600">Konfirmasi</button>` : ''}
+        </div>`).join('');
+    }
+
+    function konfirmasiTestDrive(id) {
+      let testDrives = JSON.parse(localStorage.getItem('testDrives')) || [];
+      let idx = testDrives.findIndex(t => t.id === id);
+      if(idx !== -1) { testDrives[idx].status = "Terkonfirmasi"; localStorage.setItem('testDrives', JSON.stringify(testDrives)); Swal.fire('Berhasil!', 'Jadwal test drive dikonfirmasi!', 'success'); renderSalesTestDrive(); }
+    }
+
+    let currentReplyCarId = null;
+    function renderSalesChat() {
+      const list = document.getElementById('salesChatList'); if(!list) return;
+      let chats = JSON.parse(localStorage.getItem('chats')) || [];
+      if(chats.length === 0) { list.innerHTML = `<p class="text-sm text-gray-500 italic text-center mt-10">Belum ada chat masuk.</p>`; return; }
+      let grouped = {};
+      chats.forEach(c => { if(!grouped[c.carId]) grouped[c.carId] = []; grouped[c.carId].push(c); });
+      list.innerHTML = Object.keys(grouped).map(carId => {
+        let carChats = grouped[carId]; let lastMsg = carChats[carChats.length - 1];
+        return `<div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm mb-3 cursor-pointer hover:border-accent" onclick="bukaDetailChat(${carId})"><div class="flex justify-between items-center mb-2 border-b pb-2"><p class="font-bold text-brand">Mobil ID: ${carId}</p><span class="text-xs text-gray-400">${lastMsg.date}</span></div><p class="text-sm text-gray-600 truncate"><b>Customer:</b> ${lastMsg.text}</p></div>`;
+      }).join('');
+    }
+
+    function bukaDetailChat(carId) {
+      currentReplyCarId = carId;
+      let chats = JSON.parse(localStorage.getItem('chats')) || [];
+      let carChats = chats.filter(c => c.carId === carId);
+      const list = document.getElementById('salesChatList');
+      let html = `<button onclick="renderSalesChat()" class="text-xs text-brand font-bold mb-2">&larr; Kembali</button><div class="p-4 bg-white border border-gray-200 rounded-xl h-[350px] overflow-y-auto flex flex-col gap-2" id="chatAreaSales">`;
+      carChats.forEach(c => { let isCustomer = c.sender === 'customer'; html += `<div class="p-2 rounded-lg max-w-[80%] text-sm ${isCustomer ? 'bg-gray-100 self-start' : 'bg-accent text-brand self-end'}">${c.text}</div>`; });
+      html += `</div>`; list.innerHTML = html;
+      setTimeout(() => { let area = document.getElementById('chatAreaSales'); if(area) area.scrollTop = area.scrollHeight; }, 100);
+    }
+
+    function kirimBalasanSales() {
+      if(!currentReplyCarId) return Swal.fire('Oops', 'Pilih chat dulu dari daftar!', 'warning');
+      let input = document.getElementById('replyChatInput'); if(!input.value.trim()) return;
+      let chats = JSON.parse(localStorage.getItem('chats')) || [];
+      chats.push({ carId: currentReplyCarId, sender: 'sales', text: input.value, date: new Date().toLocaleTimeString() });
+      localStorage.setItem('chats', JSON.stringify(chats)); input.value = ''; bukaDetailChat(currentReplyCarId);
+    }
+
+    function populateDiskonSelect() {
+      const select = document.getElementById('diskonCarId'); if(!select) return;
+      let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+      select.innerHTML = '<option value="">-- Pilih Mobil --</option>';
+      allCars.forEach(c => { select.innerHTML += `<option value="${c.id}">${c.brand} ${c.model} (${formatRupiah(c.price)})</option>`; });
+    }
+
+    function ajukanDiskon(form) {
+      const carId = parseInt(form.diskonCarId.value);
+      const nominal = parseInt(form.diskonNominal.value);
+      if(!carId || !nominal) return Swal.fire('Oops', 'Isi semua data!', 'warning');
+      let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+      let car = allCars.find(c => c.id === carId);
+      let requests = JSON.parse(localStorage.getItem('diskonRequests')) || [];
+      requests.push({ id: Date.now(), carId: carId, model: `${car.brand} ${car.model}`, salesName: user.name, nominal: nominal, status: "Pending" });
+      localStorage.setItem('diskonRequests', JSON.stringify(requests));
+      catatLog(`Mengajukan diskon Rp ${nominal} untuk ${car.model}`, user.name); Swal.fire('Terkirim!', 'Pengajuan diskon berhasil dikirim ke Owner!', 'success'); form.reset();
+    }
+
+    // ==========================================
+    // LOGIKA CUSTOMER
+    // ==========================================
+    function loadCustomerData() {
+      let allCars = JSON.parse(localStorage.getItem('kacongCars')) || cars;
+      let favIds = JSON.parse(localStorage.getItem('favorites')) || [];
+      let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+
+      if(document.getElementById('totalPesanan')) document.getElementById('totalPesanan').innerText = bookings.filter(b => b.customer === user.name).length;
+      if(document.getElementById('totalFavorit')) document.getElementById('totalFavorit').innerText = favIds.length;
+
+      const pesananList = document.getElementById('pesananList');
+      if (pesananList) {
+        let myBookings = bookings.filter(b => b.customer === user.name);
+        if (myBookings.length === 0) {
+          pesananList.innerHTML = `<div class="text-center py-10 bg-white rounded-2xl border border-gray-100 text-gray-400 font-medium">Belum ada pesanan.</div>`;
+        } else {
+          pesananList.innerHTML = myBookings.slice().reverse().map((b, index) => {
+            const carDetails = allCars.find(c => c.id === b.carId) || { brand: "Mobil", model: b.model, img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=200" };
+            let statusColor = "bg-yellow-100 text-yellow-700"; let statusText = b.status || "Menunggu Pembayaran";
+            if (statusText === "Menunggu Verifikasi") statusColor = "bg-blue-100 text-blue-700";
+            if (statusText === "Terverifikasi") statusColor = "bg-green-100 text-green-700";
+            
+            let actionButton = "";
+            if (statusText === "Menunggu Pembayaran") {
+               actionButton = `<label class="px-4 py-2 bg-accent text-brand font-bold text-xs rounded-lg hover:bg-yellow-500 transition cursor-pointer block text-center mb-2">Upload Bukti Transfer<input type="file" class="hidden" accept="image/*" onchange="uploadBukti(event, ${b.id})"></label>`;
+            } else if (b.buktiBayar) {
+               actionButton = `<img src="${b.buktiBayar}" class="w-24 h-16 object-cover rounded-lg border border-gray-200 mb-2 mx-auto">`;
+            }
+
+            let step1 = "text-accent border-accent font-bold"; let step2 = "text-gray-300 border-gray-200"; let step3 = "text-gray-300 border-gray-200";
+            if (statusText === "Menunggu Verifikasi") { step2 = "text-accent border-accent font-bold"; }
+            else if (statusText === "Terverifikasi") { step2 = "text-accent border-accent font-bold"; step3 = "text-green-500 border-green-500 font-bold"; }
+
+            return `<div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col md:flex-row gap-6 items-center">
+                <img src="${carDetails.img}" onerror="this.src='https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=200'" class="w-full md:w-40 h-28 object-cover rounded-xl">
+                <div class="flex-1 w-full">
+                  <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Pesanan #${1000 + index}</p>
+                  <h4 class="font-extrabold text-lg text-brand mb-1">${carDetails.brand} ${carDetails.model}</h4>
+                  <p class="text-sm text-gray-500 mb-4">Tanggal Booking: ${b.date}</p>
+                  <div class="flex items-center w-full max-w-sm mb-2">
+                    <div class="flex flex-col items-center flex-1 relative"><div class="w-6 h-6 rounded-full bg-white border-2 flex items-center justify-center z-10 ${step1}"><span class="text-[10px]">1</span></div><p class="text-[10px] mt-1 text-center whitespace-nowrap ${step1.split(' ')[0]}">Dipesan</p></div>
+                    <div class="w-full h-0.5 bg-gray-200 -mt-4"></div>
+                    <div class="flex flex-col items-center flex-1 relative"><div class="w-6 h-6 rounded-full bg-white border-2 flex items-center justify-center z-10 ${step2}"><span class="text-[10px]">2</span></div><p class="text-[10px] mt-1 text-center whitespace-nowrap ${step2.split(' ')[0]}">Verifikasi</p></div>
+                    <div class="w-full h-0.5 bg-gray-200 -mt-4"></div>
+                    <div class="flex flex-col items-center flex-1 relative"><div class="w-6 h-6 rounded-full bg-white border-2 flex items-center justify-center z-10 ${step3}"><span class="text-[10px]">3</span></div><p class="text-[10px] mt-1 text-center whitespace-nowrap ${step3.split(' ')[0]}">Selesai</p></div>
+                  </div>
+                </div>
+                <div class="text-right">${actionButton}<button onclick="batalkanPesanan(${b.id})" class="px-4 py-2 bg-red-50 text-red-600 font-bold text-xs rounded-lg hover:bg-red-100 transition w-full">Batalkan</button></div>
+              </div>`;
+          }).join('');
+        }
+      }
+
+      const favGrid = document.getElementById('favoriteGrid');
+      if (favGrid) {
+        let favCars = allCars.filter(c => favIds.includes(c.id));
+        if (favCars.length === 0) {
+          favGrid.innerHTML = `<div class="col-span-full text-center py-10 bg-white rounded-2xl border border-gray-100 text-gray-400 font-medium">Belum ada mobil favorit.</div>`;
+        } else {
+          favGrid.innerHTML = favCars.map(car => `<div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition"><img src="${car.img}" onerror="this.src='https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=200'" class="w-full h-32 object-cover"><div class="p-5"><h4 class="font-extrabold text-brand">${car.brand} ${car.model}</h4><p class="text-accent font-black mb-3">${formatRupiah(car.price)}</p><a href="detail.html?id=${car.id}" class="block text-center w-full py-2 bg-gray-50 text-brand font-bold text-sm rounded-lg hover:bg-gray-100 transition">Lihat Detail</a></div></div>`).join('');
+        }
+      }
+    }
+
+    function uploadBukti(event, bookingId) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+        let index = bookings.findIndex(b => b.id === bookingId);
+        if (index !== -1) { 
+          bookings[index].buktiBayar = e.target.result; 
+          bookings[index].status = "Menunggu Verifikasi"; 
+          localStorage.setItem('bookings', JSON.stringify(bookings)); 
+          Swal.fire('Berhasil!', 'Bukti transfer berhasil diupload!', 'success'); 
+          loadCustomerData(); 
+        }
+      }; reader.readAsDataURL(file);
+    }
+
+    function batalkanPesanan(bookingId) {
+      Swal.fire({
+        title: 'Batalkan Pesanan?',
+        text: "Pesanan yang dibatalkan tidak bisa dikembalikan.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Batalkan',
+        cancelButtonText: 'Tidak'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+          bookings = bookings.filter(b => b.id !== bookingId);
+          localStorage.setItem('bookings', JSON.stringify(bookings)); loadCustomerData(); 
+          Swal.fire('Dibatalkan!', 'Pesanan berhasil dibatalkan.', 'success');
+        }
+      });
+    }
+    window.addEventListener('load', () => {
+    setTimeout(() => {
+        if(typeof renderChart === 'function') renderChart();
+    }, 500);
+});
+  </script>
+</body>
+</html>
